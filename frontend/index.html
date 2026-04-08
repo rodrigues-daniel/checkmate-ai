@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CheckMate AI - Estudo Reverso para Concursos</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">CheckMate AI</div>
+            <nav>
+                <a href="#" data-page="practice" class="active">Resolver Questões</a>
+                <a href="#" data-page="massification">Massificação</a>
+                <a href="#" data-page="simulation">Simulado</a>
+                <a href="#" data-page="review">Revisão</a>
+                <a href="#" data-page="statistics">Estatísticas</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="practice-view" class="view">
+            <div class="card">
+                <h2>Resolver Questões</h2>
+                <div class="form-group">
+                    <label>Disciplina</label>
+                    <select id="practice-discipline">
+                        <option value="">Todas as disciplinas</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="loadPracticeQuestion()">Carregar Nova Questão</button>
+            </div>
+            
+            <div id="practice-question" class="question-card hidden">
+                <p class="question-text" id="q-text"></p>
+                <div class="alternatives" id="q-alternatives"></div>
+                <div id="q-result" class="result-message hidden"></div>
+                <div id="q-pattern" class="error-pattern hidden">
+                    <h4>Padrão Identificado pela IA:</h4>
+                    <p id="q-pattern-text"></p>
+                </div>
+                <button class="btn btn-primary mt-4" onclick="nextPracticeQuestion()" id="btn-next">Próxima Questão</button>
+            </div>
+        </div>
+
+        <div id="massification-view" class="view hidden">
+            <div class="card">
+                <h2>Massificação (Dias 1-3)</h2>
+                <div class="form-group">
+                    <label>Disciplina</label>
+                    <select id="mass-discipline">
+                        <option value="">Todas as disciplinas</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="startMassification()">Iniciar Sessão (100 questões)</button>
+            </div>
+            
+            <div id="mass-stats" class="stats-grid hidden">
+                <div class="stat-card">
+                    <div class="value" id="mass-total">0</div>
+                    <div class="label">Total Respondido</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="mass-correct">0</div>
+                    <div class="label">Acertos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="mass-accuracy">0%</div>
+                    <div class="label">Taxa de Acerto</div>
+                </div>
+            </div>
+            
+            <div id="mass-questions"></div>
+        </div>
+
+        <div id="simulation-view" class="view hidden">
+            <div class="card">
+                <h2>Simulado (Dias 4-5)</h2>
+                <p>120 questões com confiança</p>
+                <button class="btn btn-primary mt-4" onclick="startSimulation()">Iniciar Simulado</button>
+            </div>
+            
+            <div id="simulation-progress" class="card hidden">
+                <div class="simulation-progress">
+                    <span id="sim-progress-text">Questões: 0/120</span>
+                    <button class="btn btn-primary" onclick="finishSimulation()">Finalizar Simulado</button>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="sim-progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div id="simulation-question" class="question-card hidden">
+                <p class="question-text" id="sim-q-text"></p>
+                <div class="alternatives" id="sim-q-alternatives"></div>
+                <div class="confidence-buttons">
+                    <button class="confidence-btn sure" onclick="setConfidence('sure')">Tenho Certeza</button>
+                    <button class="confidence-btn doubt" onclick="setConfidence('doubt')">Tenho Dúvida</button>
+                </div>
+            </div>
+            
+            <div id="simulation-results" class="card hidden">
+                <h2>Resultados do Simulado</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="value" id="sim-total">0</div>
+                        <div class="label">Total</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="sim-correct">0</div>
+                        <div class="label">Acertos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="sim-accuracy">0%</div>
+                        <div class="label">Taxa de Acerto</div>
+                    </div>
+                </div>
+                
+                <h3 class="mt-4">Sugestão de Marcação (Equilíbrio de Gabarito)</h3>
+                <div class="card mt-4">
+                    <p id="sim-probability-text"></p>
+                </div>
+                
+                <button class="btn btn-primary mt-4" onclick="resetSimulation()">Novo Simulado</button>
+            </div>
+        </div>
+
+        <div id="review-view" class="view hidden">
+            <div class="card">
+                <h2>Revisão de Véspera (Dia 6)</h2>
+                <div class="form-group">
+                    <label>Buscar por Palavra-chave</label>
+                    <input type="text" id="review-keyword" placeholder="Ex: 15 dias, Tribunal, Ministério">
+                </div>
+                <button class="btn btn-primary" onclick="searchByKeyword()">Buscar</button>
+            </div>
+            
+            <div class="card mt-4">
+                <h3>Palavras-chave Frequentes</h3>
+                <div id="keyword-tags"></div>
+            </div>
+            
+            <div id="review-results" class="mt-4"></div>
+        </div>
+
+        <div id="statistics-view" class="view hidden">
+            <div class="card">
+                <h2>Estatísticas Gerais</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="value" id="stat-total">0</div>
+                        <div class="label">Total de Questões</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-answered">0</div>
+                        <div class="label">Respondidas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-correct">0%</div>
+                        <div class="label">Taxa de Acerto</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value" id="stat-today">0</div>
+                        <div class="label">Respondidas Hoje</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <h3>Por Disciplina</h3>
+                <div id="stat-disciplines"></div>
+            </div>
+            
+            <div class="card mt-4">
+                <h3>Padrões de Erro Mais Frequentes</h3>
+                <div id="stat-patterns"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

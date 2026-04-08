@@ -1,0 +1,124 @@
+Você é um engenheiro de software sênior especialista em Python (FastAPI), PostgreSQL e frontend simples (HTML5, CSS e JavaScript puro).
+
+Crie um sistema completo para auxiliar em estudo reverso para concursos (modelo Cebraspe), seguindo os requisitos abaixo:
+
+### Arquitetura geral
+- Backend: Python com FastAPI
+- Banco de dados: PostgreSQL (sem ORM, usar SQL puro com psycopg2 ou asyncpg)
+- IA local: integração com Ollama usando o modelo llama3.2:3b
+- Frontend: HTML5 + CSS + JavaScript (sem frameworks)
+- Separar claramente backend e frontend
+- async (FastAPI + asyncpg)
+- docker-compose para PostgreSQL
+- utilizar o gerenciador de pacotes uv
+- utilizar o ollama rodando no localhost e nao em docker
+
+---
+
+### Funcionalidades principais
+
+#### 1. Cadastro e resolução de questões
+- Endpoint para cadastrar questões:
+  - enunciado
+  - alternativas (A, B, C, D, E ou Certo/Errado)
+  - resposta correta
+  - disciplina (Controle Externo, Direito Administrativo, etc.)
+- Tela frontend para resolver questões
+- Armazenar:
+  - resposta do usuário
+  - se acertou ou errou
+
+---
+
+#### 2. Análise de erros com IA (Estudo Reverso)
+- Quando o usuário errar uma questão:
+  - Enviar para o Ollama (llama3.2:3b) com prompt:
+    "Analise a questão abaixo e identifique o padrão da pegadinha da banca Cebraspe. Seja objetivo."
+- Salvar no banco:
+  - questão
+  - erro do usuário
+  - padrão identificado
+- Criar endpoint para listar padrões de erro mais frequentes
+
+---
+
+#### 3. Modo "Massificação" (Dias 1 a 3)
+- Permitir resolver questões em lote (meta de 100/dia)
+- Exibir:
+  - total resolvido
+  - taxa de acerto
+- Filtro por disciplina
+
+---
+
+#### 4. Simulado (Dias 4 e 5)
+- Gerar simulado de 120 questões
+- Permitir marcar:
+  - "tenho certeza"
+  - "tenho dúvida"
+- Salvar respostas
+
+---
+
+#### 5. Sistema de probabilidade (Equilíbrio de Gabarito)
+- Após o simulado:
+  - calcular quantidade de respostas "Certo" e "Errado"
+  - estimar probabilidade das questões marcadas como dúvida
+- Expor endpoint que retorna sugestão:
+  - marcar como Certo ou Errado baseado no equilíbrio
+
+---
+
+#### 6. Revisão de véspera (Dia 6)
+- Endpoint que retorna questões filtradas por:
+  - prazos
+  - competências
+- Destacar palavras-chave (ex: "15 dias", "30 dias", "Tribunal", "Ministério")
+
+---
+
+### Backend
+- Estrutura organizada:
+  - main.py
+  - routes/
+  - services/
+  - database/
+- Conexão com PostgreSQL sem ORM
+- Uso de SQL explícito
+- Criar script de criação das tabelas
+
+---
+
+### Frontend
+- Páginas:
+  - resolver questões
+  - simulado
+  - revisão
+  - estatísticas
+- Comunicação via fetch API
+- Layout simples e funcional
+
+---
+
+### Integração com Ollama
+- Criar função para chamar:
+  http://localhost:11434/api/generate
+- Enviar prompt e retornar resposta da IA
+
+---
+
+### Extras importantes
+- Código limpo e organizado
+- Comentários explicativos
+- Pronto para rodar localmente
+- Instruções de execução (README)
+
+---
+
+Gere:
+1. Estrutura de pastas
+2. Código completo backend
+3. Código frontend
+4. Script SQL
+5. .gitignore
+5. README com instruções
